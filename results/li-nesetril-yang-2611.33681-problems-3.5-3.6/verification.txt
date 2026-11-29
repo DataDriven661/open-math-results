@@ -1,0 +1,50 @@
+# Verification record
+
+## Statement fidelity
+
+| Source paper (verbatim, arXiv:2611.33681v1, Problem 3.6) | Spec.lean (plain-English reading) | Verdict |
+| --- | --- | --- |
+| For any graph G, any k >= 1, is there an orientation G of G such that col+_k(G) = ceil(col_k(G)/2), wcol+_k(G) = ceil(wcol_k(G)/2)? | Graphs on Fin n are symmetric irreflexive Boolean adjacencies. An orientation picks exactly one direction per edge. An ordering is an injective position map. W(y) = vertices x with pos x <= pos y reached from y in at most k arcs through vertices z with pos x <= pos z; S(y) = y, or x with pos x < pos y reached in at most k arcs whose internal vertices z have pos y < pos z. The four quantities are max_y of |S+|, |W+|, |S+ u S-|, |W+ u W-| (minus = reversed arcs); "value c" means some ordering achieves <= c and no ordering achieves < c. GraphValue = maximum over orientations. main: NOT (for all n, adj simple, k >= 1, c, w with GraphValue col = c and GraphValue wcol = w, there is an orientation with col+ value (c+1)/2 and wcol+ value (w+1)/2). | PASS. Walks replace paths: a shortest admissible walk is a path satisfying the same order conditions, so the reachable sets agree. ceil(m/2) = (m+1)/2 on Nat. The statement is the exact negation of the problem. |
+
+Fidelity reading by Claude Opus 5.5; the definitions were additionally #eval-checked in Lean against an
+independent Python implementation on the witness (min over orderings of |W+ u W-| = 3, |W+| = 1, |S+ u S-| = 2
+for the directed path 0->1->2->3).
+
+## Lean
+Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+Proof.lean accepted by the kernel (harness run run-0ee4bb28d1, job w4-1-p4_k2_direct_solution, 2026-11-29).
+No sorry, admit, native_decide, axiom, opaque or implemented_by.
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Spec.lean   SHA256 33e060228a37217deeaff7bc44609e0416f707ca3875cd95ba4890df16e530a5
+Proof.lean  SHA256 d76c0c0996ee55d932a82e5683d5b95f99e0e6cc0825f5a44add07fa8366da57
+verify.py   SHA256 440df6f69ab89107ca865e496b8d32feef916da470cfa8bbddb2973630630ca7
+
+## Independent checker (python3 verify.py)
+PASS P4, k=2: col_k(G)=2, wcol_k(G)=3
+PASS P4, k=2: every orientation has col+=wcol+=1
+PASS P4, k=2: no orientation attains (ceil(col/2), ceil(wcol/2)) = (1, 2)
+PASS P4, k=3: col_k(G)=2, wcol_k(G)=3
+PASS P4, k=3: every orientation has col+=wcol+=1
+PASS P4, k=3: no orientation attains (ceil(col/2), ceil(wcol/2)) = (1, 2)
+PASS P4, k=3: wcol_k(G) = 3 > 2 = 2*wcol+_k(G)
+PASS directed P7, k=7: wcol = 3 = td(P7)
+PASS directed P8, k=8: wcol = 4 = td(P8)
+PASS n=3, |E|=3, k=1: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=3, |E|=3, k=2: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=4, |E|=4, k=1: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=4, |E|=4, k=2: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=4, |E|=6, k=1: col_k(G)=4 <= 2*col+_k(G)=4
+PASS n=4, |E|=6, k=2: col_k(G)=4 <= 2*col+_k(G)=4
+PASS n=5, |E|=5, k=1: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=5, |E|=5, k=2: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=5, |E|=8, k=1: col_k(G)=4 <= 2*col+_k(G)=4
+PASS n=5, |E|=8, k=2: col_k(G)=4 <= 2*col+_k(G)=6
+PASS K5, k=1: col_1 = 5, col+_1 = 3 = (n+1)/2
+ALL CHECKS PASSED
+
+## Scope
+Lean-verified: Theorem 1 for k = 2 (negation of Problem 3.6).
+Checked by verify.py: Theorem 1 for k = 2, 3; Theorem 2(i); tree-depth values used in Theorem 2(ii) for n = 7, 8;
+Proposition 3 on five small graphs; sharpness at K5.
+Proved by hand only: Theorem 1 for all k >= 2, Theorem 2(ii), Proposition 3.

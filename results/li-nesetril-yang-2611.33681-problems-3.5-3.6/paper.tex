@@ -1,0 +1,165 @@
+\documentclass[11pt]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\dcol}{\overrightarrow{\mathrm{col}}}
+\newcommand{\dwcol}{\overrightarrow{\mathrm{wcol}}}
+\newcommand{\col}{\mathrm{col}}
+\newcommand{\wcol}{\mathrm{wcol}}
+\newcommand{\td}{\mathrm{td}}
+\newcommand{\vG}{\vec{G}}
+
+\title{Forests refute two problems on directed generalized coloring numbers}
+\author{Thomas Bunton}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+\noindent\textit{Search, formalisation and drafting assisted by Claude Opus 5.5 (Anthropic).}\par
+
+\begin{abstract}
+Li, Ne\v{s}et\v{r}il and Yang introduced one-sided directed coloring numbers $\dcol^{+}_{k}$ and
+$\dwcol^{+}_{k}$ and asked whether every graph has an orientation attaining half of the two-sided numbers
+$\dcol_{k}$ and $\dwcol_{k}$ (Problem~3.6), and whether $\dwcol_{k}\le 2\,\dwcol^{+}_{k}$ (Problem~3.5).
+Every orientation of a forest is acyclic, so all its one-sided numbers equal~$1$, while a directed path sees
+the full undirected weak reachability of the path. Hence the path on four vertices answers Problem~3.6
+negatively for every $k\ge2$, and no function $g$ satisfies $\dwcol_{k}\le g(\dwcol^{+}_{k})$. For the
+remaining strong part of Problem~3.5 we prove the inequality for $k=1$ and show that the constant $2$ is sharp.
+The counterexample to Problem~3.6 is verified in Lean~4.
+\end{abstract}
+
+\section{Results}
+We use the definitions of \cite[Section~3]{LNY}. For a graph $G=(V,E)$, a linear order $\sigma$ of $V$, an
+orientation $\vG$ and $k\ge1$, a vertex $x\le_\sigma y$ is \emph{weakly $(k,+)$-reachable} from $y$ if some
+directed path from $y$ to $x$ with at most $k$ arcs has all its vertices $\ge_\sigma x$; it is
+\emph{$(k,+)$-reachable} if moreover all internal vertices are $>_\sigma y$. Write
+$S^{k,+}_{\vG,\sigma}(y)$, $W^{k,+}_{\vG,\sigma}(y)$ for these sets (both contain $y$), and $S^{k,-}$, $W^{k,-}$
+for the same sets in the reverse orientation. Then $\dcol^{+}_{k}(\vG)=\min_\sigma\max_y|S^{k,+}(y)|$,
+$\dwcol^{+}_{k}(\vG)=\min_\sigma\max_y|W^{k,+}(y)|$, $\dcol_{k}(\vG)=\min_\sigma\max_y|S^{k,+}(y)\cup S^{k,-}(y)|$,
+$\dwcol_{k}(\vG)=\min_\sigma\max_y|W^{k,+}(y)\cup W^{k,-}(y)|$, and each graph parameter is the maximum over all
+orientations. The undirected numbers $\col_{k}$, $\wcol_{k}$ of Kierstead and Yang~\cite{KY} use undirected
+paths; clearly $\dcol_{k}\le\col_{k}$ and $\dwcol_{k}\le\wcol_{k}$. Let $P_n$ be the path $0,1,\dots,n-1$.
+
+\medskip\noindent
+\textbf{Problem 3.6 of \cite{LNY}.} For any graph $G$ and any $k\ge1$, is there an orientation $\vG$ with
+$\dcol^{+}_{k}(\vG)=\lceil\dcol_{k}(G)/2\rceil$ and $\dwcol^{+}_{k}(\vG)=\lceil\dwcol_{k}(G)/2\rceil$?
+
+\medskip\noindent
+\textbf{Problem 3.5 of \cite{LNY}.} Are there linear functions $f,g$ with $\dcol_{k}(G)\le f(\dcol^{+}_{k}(G))$
+and $\dwcol_{k}(G)\le g(\dwcol^{+}_{k}(G))$ for all $k$; in particular, is $f(x)=g(x)=2x$ possible?
+
+\begin{theorem}\label{thm:36}
+For every $k\ge2$, $\dcol_{k}(P_4)=2$ and $\dwcol_{k}(P_4)=3$, while every orientation $\vG$ of $P_4$ has
+$\dwcol^{+}_{k}(\vG)=1\ne2$. Hence Problem~3.6 has a negative answer.
+\end{theorem}
+
+\begin{theorem}\label{thm:35}
+(i) $\dwcol_{2}(P_4)=3>2=2\,\dwcol^{+}_{2}(P_4)$. (ii) No function $g\colon\mathbb N\to\mathbb N$ satisfies
+$\dwcol_{k}(G)\le g(\dwcol^{+}_{k}(G))$ for all graphs $G$ and all $k$. Hence the weak part of Problem~3.5 has a
+negative answer.
+\end{theorem}
+
+\begin{proposition}\label{prop:k1}
+Every graph satisfies $\dcol_{1}(G)\le2\,\dcol^{+}_{1}(G)$, and the constant $2$ cannot be lowered: for odd $n$,
+$\dcol_{1}(K_n)=n$ and $\dcol^{+}_{1}(K_n)=(n+1)/2$.
+\end{proposition}
+
+\section{Proofs}
+\begin{lemma}\label{lem:forest}
+If $\vG$ is acyclic, then $\dcol^{+}_{k}(\vG)=\dwcol^{+}_{k}(\vG)=1$ for all $k$. In particular every
+orientation of a forest has both one-sided numbers equal to $1$.
+\end{lemma}
+\begin{proof}
+Take $\sigma$ topological, so $u<_\sigma v$ for each arc $u\to v$. Directed paths are $\sigma$-increasing, so no
+vertex reaches an earlier one and $S^{k,+}(y)=W^{k,+}(y)=\{y\}$. A directed cycle in an orientation of a forest
+would be a cycle of the forest.
+\end{proof}
+
+\begin{lemma}\label{lem:dipath}
+Orient $P_n$ as $\vec P_n$ with arcs $i\to i+1$. Then $S^{k,+}\cup S^{k,-}$ and $W^{k,+}\cup W^{k,-}$ coincide
+with the undirected sets $S^{k}_\sigma$ and $W^{k}_\sigma$; hence $\dcol_{k}(P_n)=\col_{k}(P_n)$ and
+$\dwcol_{k}(P_n)=\wcol_{k}(P_n)$.
+\end{lemma}
+\begin{proof}
+The unique path from $y$ to $x$ in $P_n$ is directed from $y$ to $x$ in $\vec P_n$ if $x>y$ and in the reverse
+orientation if $x<y$, and the order conditions do not involve orientations. This gives the set identities;
+with $\dcol_{k}\le\col_{k}$ and $\dwcol_{k}\le\wcol_{k}$ the equalities follow.
+\end{proof}
+
+\begin{lemma}\label{lem:p4}
+$\col_{k}(P_4)=2$ for $k\ge1$ and $\wcol_{k}(P_4)=3$ for $k\ge2$.
+\end{lemma}
+\begin{proof}
+Under $\sigma\colon1<2<0<3$ the strong sets are $\{1\},\{2,1\},\{0,1\},\{3,2\}$ and every weak set has size at
+most $3$ (the largest is $W(3)=\{3,2,1\}$). Any edge forces $\col_{k}\ge2$. For the weak lower bound let $m$ be
+the $\sigma$-minimum; by the symmetry $i\mapsto3-i$ assume $m\in\{0,1\}$. If $m=1$, then $W(3)\supseteq\{3,2,1\}$
+when $2<_\sigma3$, and $W(2)\supseteq\{2,1,3\}$ otherwise. If $m=0$, let $y$ be the $\sigma$-maximum. If
+$y\in\{1,2\}$ both neighbours of $y$ precede it; if $y=3$ then $W(3)\supseteq\{3,2,1\}$ when $1<_\sigma2$ and
+$W(1)\supseteq\{1,0,2\}$ otherwise.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:36}]
+Lemmas~\ref{lem:dipath} and~\ref{lem:p4} give $\dcol_{k}(P_4)=2$ and $\dwcol_{k}(P_4)=3$; Lemma~\ref{lem:forest}
+gives $\dwcol^{+}_{k}(\vG)=1$ for every orientation, whereas $\lceil3/2\rceil=2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:35}]
+Part (i): $\dwcol_{2}(P_4)=3$ by the previous proof, and $\dwcol^{+}_{2}(P_4)=1$ by Lemma~\ref{lem:forest}. For (ii), Lemma~\ref{lem:forest} gives
+$\dwcol^{+}_{k}(P_n)=1$ for all $n,k$, and Lemma~\ref{lem:dipath} gives $\dwcol_{n}(P_n)=\wcol_{n}(P_n)$. For
+$k\ge|V(G)|$ the weak coloring number equals the tree-depth~\cite{NOdM}, and
+$\td(P_n)=\lceil\log_2(n+1)\rceil$~\cite{NOdM}. So $\dwcol_{n}(P_n)\to\infty$ while
+$g(\dwcol^{+}_{n}(P_n))=g(1)$ is constant.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:k1}]
+For every orientation, $S^{1,+}(y)\cup S^{1,-}(y)$ is $y$ together with its earlier neighbours, so
+$\dcol_{1}(G)=\col(G)=d+1$ where $d$ is the degeneracy. Choose $H\subseteq G$ with minimum degree $d$. Pair the
+odd-degree vertices of $H$ through a new vertex and orient each component along an Euler circuit; deleting the
+new vertex leaves an orientation of $H$ in which every vertex has out-degree at least $\lfloor\deg_H/2\rfloor$.
+Orient the remaining edges of $G$ arbitrarily. For any $\sigma$, the $\sigma$-last vertex of $H$ has all its
+$H$-neighbours earlier, so $|S^{1,+}|\ge1+\lfloor d/2\rfloor\ge(d+1)/2$. Thus $\dcol^{+}_{1}(G)\ge\dcol_{1}(G)/2$.
+For $K_n$ with $n$ odd, every earlier vertex is adjacent to the last one, so $\dcol_{1}(K_n)=n$. A regular
+tournament gives $\dcol^{+}_{1}\ge1+(n-1)/2$ by the same last-vertex argument, and \cite[Proposition~3.4]{LNY}
+(an orientation with out-degrees at most $m$ exists when $\mathrm{mad}\le2m$) gives $\dcol^{+}_{1}(K_n)\le(n+1)/2$.
+\end{proof}
+
+\begin{remark}
+The strong part of Problem~3.5 remains open for $k\ge2$; forests cannot refute it, since $\dcol_{k}(F)\le
+\col_{k}(F)\le2$ for every forest. Exhaustive search confirms it for every connected graph on at most five
+vertices and $k\le3$. Problem~3.6 fails because the one-sided number of a single orientation is compared with
+the two-sided number of the graph, a maximum over all orientations. The variant asking for
+$\dcol^{+}_{k}(\vG)=\lceil\dcol_{k}(\vG)/2\rceil$ and $\dwcol^{+}_{k}(\vG)=\lceil\dwcol_{k}(\vG)/2\rceil$ is not
+refuted by forests: the alternating orientation of $P_4$ satisfies it.
+\end{remark}
+
+\subsection*{Verification}
+\texttt{Spec.lean} encodes the definitions of \cite[Section~3]{LNY} in core Lean, with Boolean adjacency, an
+orientation choosing one direction per edge, orders as injective position maps, reachability computed by $k$
+rounds of one-arc expansion inside the admissible vertex set, and minima and maxima characterised by
+``$\le c$'' predicates. Its main statement is the negation of Problem~3.6. \texttt{Proof.lean} proves it with
+the witness $P_4$, $k=2$, $\dcol_{2}=2$, $\dwcol_{2}=3$, reducing every orientation to one of eight Boolean
+patterns and checking each evaluation with the kernel-checked \texttt{decide}. Lean~4.33.1 with Mathlib
+\texttt{0df444a} accepts it using only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The
+independent checker \texttt{verify.py} recomputes the parameters from enumerated directed paths for $P_4$ and
+$k=2,3$, the tree-depth values of directed $P_7$ and $P_8$, the inequality of Proposition~\ref{prop:k1} on small
+graphs and the sharpness value for $K_5$. Theorem~\ref{thm:35}(ii) and Proposition~\ref{prop:k1} are proved by
+hand only.
+
+\begin{thebibliography}{3}
+\bibitem{KY} H.~A. Kierstead and D.~Yang, \emph{Orderings on graphs and game coloring number},
+Order \textbf{20} (2003), 255--264.
+\bibitem{LNY} W.~Li, J.~Ne\v{s}et\v{r}il and D.~Yang, \emph{Generalized oriented chromatic numbers and directed
+generalized coloring numbers of graphs}, Section~3, Problems~3.5 and~3.6 (2026).
+\href{https://arxiv.org/abs/2611.33681}{arXiv:2611.33681}.
+\bibitem{NOdM} J.~Ne\v{s}et\v{r}il and P.~Ossona de Mendez, \emph{Sparsity: Graphs, Structures, and Algorithms},
+Algorithms and Combinatorics~28, Springer, 2012.
+\end{thebibliography}
+\end{document}

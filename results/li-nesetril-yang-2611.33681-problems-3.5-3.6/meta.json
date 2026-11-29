@@ -1,0 +1,38 @@
+{
+  "slug": "li-nesetril-yang-2611.33681-problems-3.5-3.6",
+  "title": "Forests refute two problems on directed generalized coloring numbers",
+  "short_title": "Directed coloring numbers, Problems 3.5 and 3.6",
+  "arxiv_id": "2611.33681v1",
+  "arxiv_url": "https://arxiv.org/abs/2611.33681",
+  "original_authors": [
+    "Wenwen Li",
+    "Jaroslav Nešetřil",
+    "Daqing Yang"
+  ],
+  "original_paper_title": "Generalized oriented chromatic numbers and directed generalized coloring numbers of graphs",
+  "source_location": "Section 3, Problems 3.5 and 3.6",
+  "result_type": "Counterexample (Problem 3.6); negative answer (Problem 3.5, weak part); partial result (Problem 3.5, strong part, k = 1)",
+  "plain_english_summary": "Every orientation of a tree has no directed cycle, so its one-sided coloring numbers are 1, while a directed path sees the whole undirected weak reachability of the path. The path on four vertices refutes Problem 3.6 for every k >= 2, and no function bounds wcol_k by wcol+_k.",
+  "main_theorem_name": "OMA.solution",
+  "lean_version": "4.33.1",
+  "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "verified_date": "2026-11-29",
+  "statement_markdown": "There is a graph G (the path P4) and k = 2 such that no orientation of G has both col+_k = ceil(col_k(G)/2) and wcol+_k = ceil(wcol_k(G)/2).",
+  "lean_signature": "¬ ∀ (n : Nat) (adj : Fin n → Fin n → Bool), IsSimple adj → ∀ k, 1 ≤ k → ∀ c w, GraphValue 2 adj k c → GraphValue 3 adj k w → ∃ arc, IsOrientation adj arc ∧ HasValue 0 arc k ((c + 1) / 2) ∧ HasValue 1 arc k ((w + 1) / 2)",
+  "hand_proved_only": [
+    "Problem 3.6 for general k >= 2",
+    "Theorem 2 (Problem 3.5, weak part)",
+    "Proposition 3 (k = 1 inequality and sharpness)"
+  ],
+  "assistance": "Claude Opus 5.5 (Anthropic): search, Lean formalisation in an automated harness, drafting",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "sha256": {
+    "Spec.lean": "33e060228a37217deeaff7bc44609e0416f707ca3875cd95ba4890df16e530a5",
+    "Proof.lean": "d76c0c0996ee55d932a82e5683d5b95f99e0e6cc0825f5a44add07fa8366da57",
+    "verify.py": "440df6f69ab89107ca865e496b8d32feef916da470cfa8bbddb2973630630ca7"
+  }
+}
