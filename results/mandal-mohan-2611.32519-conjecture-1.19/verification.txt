@@ -1,0 +1,39 @@
+# Verification record
+
+## Statement fidelity
+
+| Source paper (verbatim, arXiv:2611.32519v1, Conjecture 1.19) | Spec.lean (plain-English reading) | Verdict |
+| --- | --- | --- |
+| Let k >= 3. Then n^k / (1/F_1^k + 1/F_2^k + ... + 1/F_n^k) is in N if and only if n = 1, 2. | fib is the Fibonacci recursion on Nat (fib 0 = 0, fib 1 = 1). L n k = prod_{i=1}^n fib(i)^k. S n k = sum_{i=1}^n L n k / fib(i)^k (exact, since fib(i)^k divides L n k). main: for all k >= 3 and n >= 1, S n k divides n^k * L n k iff n = 1 or n = 2. | PASS. The harmonic sum equals S/L exactly, so n^k/(S/L) = n^k L / S, which is a natural number iff S divides n^k L. n >= 1 matches the paper (n is a positive integer); S > 0 for n >= 1. |
+
+Fidelity reading by Claude Opus 5.5.
+
+## Lean
+Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+Proof.lean is the harness library file that the Lean kernel compiled at 2026-11-30 00:13 UTC
+(run run-2c1a052da1, job w16-2-oma_solution_assembly, classification verified_proof).
+Its final declaration is OMA.solution : type_of% @OMA.S_arxiv_2611_32519.main.
+No sorry, admit, native_decide, axiom, opaque, implemented_by or extern.
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+(axiom list as reported by the harness verifier for the final assembly).
+
+Spec.lean   SHA256 55ea445b647589e9b5fbe400e76f01c63489a7e2bc15205d83f84a0f82dae1f2
+Proof.lean  SHA256 85e6e1284f27466a05f55c593b7a236c3dd611b6efd86e5e8d36b5619fbd8c77
+verify.py   SHA256 fdbe1f5516fabfb7dfe365c92dc007a5b5fe61f251e8d555d8aa7c530d9aea2c
+
+Note: the file was not recompiled outside the harness for this record (the Mathlib build cache was not
+reachable from the drafting environment). See README for reproduction steps.
+
+## Independent checker (python3 verify.py)
+[1] conjecture: 3<=k<=8, 1<=n<=500: integral only at n=1,2 OK
+[1b] k=1,2, 1<=n<=500: integral only at n=1,2 and (k,n)=(2,3) OK
+[2] v2(F_j), v3(F_j) formulas for 1<=j<=5000 OK
+[3] deficit identities and size bound, 6<=n<=300, 1<=k<=6 OK
+[4] closed forms for n=3,4,5 and the k=2, n=3 example OK
+ALL CHECKS PASSED
+
+## Scope
+Lean-verified: Theorem 1 (Conjecture 1.19 of the source) for every k >= 3 and n >= 1.
+Checked by verify.py: Theorem 1 for 3 <= k <= 8, n <= 500; Corollary 2 for k = 1, 2, n <= 500; Lemma 3 for
+j <= 5000; Lemma 5 for 6 <= n <= 300, k <= 6; the closed forms used for n = 3, 4, 5.
+Proved by hand only: Corollary 2 for k = 1, 2 (also Theorem 1.18 of the source).

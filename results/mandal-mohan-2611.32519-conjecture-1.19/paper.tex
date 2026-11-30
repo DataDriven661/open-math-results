@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\NN}{\mathbb{N}}
+
+\title{Integral harmonic means of Fibonacci powers:\\ a proof of the Mandal--Mohan conjecture}
+\author{Thomas Bunton}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+\noindent\textit{Search, formalisation and drafting assisted by Claude Opus 5.5 (Anthropic).}\par
+
+\begin{abstract}
+Mandal and Mohan conjectured that for every $k\ge3$ the number
+$n^k\big/\sum_{i=1}^{n}F_i^{-k}$ is an integer only for $n=1,2$, where $F_i$ is the $i$-th Fibonacci number.
+Their $2$-adic proof of the cases $k=1,2$ needs $\sum_{i\le n}F_i^{-k}\ge(3/2)^k$, which fails for every
+$k\ge3$. We prove the conjecture by adding a $3$-adic deficit: if the quotient is an integer, it is divisible
+by $3^{k}$ as well as by the power of $2$ produced by the $2$-adic argument, and the product of the two
+exceeds the trivial upper bound $n^k/2$ for the quotient. The cases $n=3,4,5$ are settled by direct
+congruences. The argument also recovers the authors' theorem for $k=1,2$. The full statement for $k\ge3$ is
+verified in Lean~4.
+\end{abstract}
+
+\section{Result}
+Let $F_0=0$, $F_1=1$, $F_{j+2}=F_j+F_{j+1}$. For $n,k\ge1$ put
+\[
+H_{n,k}=\sum_{i=1}^{n}\frac1{F_i^{k}},\qquad
+L_{n,k}=\prod_{i=1}^{n}F_i^{k},\qquad
+S_{n,k}=\sum_{i=1}^{n}\frac{L_{n,k}}{F_i^{k}}=L_{n,k}H_{n,k}\in\NN .
+\]
+Then $n^k/H_{n,k}=n^kL_{n,k}/S_{n,k}$, which is an integer if and only if $S_{n,k}\mid n^kL_{n,k}$.
+For a prime $p$ write $\nu_p$ for the $p$-adic valuation.
+
+\medskip\noindent
+\textbf{Conjecture 1.19 of \cite{MM}.} Let $k\ge3$. Then
+$n^k\big/\big(F_1^{-k}+F_2^{-k}+\cdots+F_n^{-k}\big)\in\NN$ if and only if $n=1,2$.
+
+\medskip
+The authors proved the analogous statements for $k=1$ (only $n=1,2$) and $k=2$ (only $n=1,2,3$)
+\cite[Theorem~1.18]{MM}, checked $k=3,4,5$ for $n\le10^4$, and explained why their method does not extend
+(Remark~\ref{rem:why}).
+
+\begin{theorem}\label{thm:main}
+Conjecture~1.19 of \cite{MM} is true: for every $k\ge3$ and $n\ge1$, $S_{n,k}\mid n^kL_{n,k}$ if and only if
+$n\in\{1,2\}$.
+\end{theorem}
+
+\begin{corollary}\label{cor:all}
+For every $k\ge1$, $n^k/H_{n,k}\in\NN$ if and only if $n\in\{1,2\}$, or $k=2$ and $n=3$.
+\end{corollary}
+
+\noindent The exception is $9/(1+1+\tfrac14)=4$, so the hypothesis $k\ge3$ in the conjecture is needed.
+
+\section{Proofs}
+\begin{lemma}[Lengyel \cite{Le}]\label{lem:val}
+For $j\ge1$,
+\[
+\nu_2(F_j)=\begin{cases}0,&3\nmid j,\\ 1,&j\equiv3\pmod 6,\\ \nu_2(j)+2,&6\mid j,\end{cases}
+\qquad
+\nu_3(F_j)=\begin{cases}0,&4\nmid j,\\ \nu_3(j)+1,&4\mid j.\end{cases}
+\]
+\end{lemma}
+
+\begin{lemma}\label{lem:windows}
+Let $n\ge6$. Choose $t,s\ge0$ with $6\cdot2^t\le n<12\cdot2^t$ and $4\cdot3^s\le n<12\cdot3^s$, and put
+$R=6\cdot2^t$, $a=4\cdot3^s$.
+\begin{enumerate}
+\item[(i)] $\nu_2(F_R)=t+3$, and $\nu_2(F_j)\le t+2$ for $1\le j\le n$, $j\ne R$.
+\item[(ii)] $\nu_3(F_a)=\nu_3(F_{2a})=s+1$, and $\nu_3(F_j)\le s$ for $1\le j\le n$, $j\notin\{a,2a\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) By Lemma~\ref{lem:val}, $\nu_2(F_j)\ge t+3$ forces $6\mid j$ and $\nu_2(j)\ge t+1$, that is
+$R\mid j$; the only such $j\le n<2R$ is $R$, and $\nu_2(F_R)=(t+1)+2$. (ii) Likewise
+$\nu_3(F_j)\ge s+1$ forces $a\mid j$, and the multiples of $a$ in $[1,n]\subset[1,3a)$ are $a$ and $2a$,
+both with $\nu_3=s+1$.
+\end{proof}
+
+Write $T_i=L_{n,k}/F_i^{k}$, so that $S_{n,k}=\sum_{i\le n}T_i$ and
+$\nu_p(T_i)=\nu_p(L_{n,k})-k\,\nu_p(F_i)$.
+
+\begin{lemma}[Two deficits]\label{lem:deficit}
+For $n\ge6$, $k\ge1$ and $t,s$ as in Lemma~\ref{lem:windows},
+\[
+\nu_2(S_{n,k})=\nu_2(L_{n,k})-k(t+3),\qquad \nu_3(S_{n,k})=\nu_3(L_{n,k})-k(s+1).
+\]
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:windows}(i), $\nu_2(T_R)=\nu_2(L_{n,k})-k(t+3)$ and every other $T_i$ has
+$\nu_2(T_i)\ge\nu_2(L_{n,k})-k(t+2)$, which is larger. A sum with a unique term of minimal valuation has that
+valuation.
+
+For $p=3$ put $e=\nu_3(L_{n,k})-k(s+1)$. By Lemma~\ref{lem:windows}(ii), every $T_i$ with
+$i\notin\{a,2a\}$ has $\nu_3(T_i)\ge e+k>e$, and $\nu_3(T_a)=e$. If $2a>n$ we are done. Otherwise
+$F_{2a}=F_a M$ with $M=2F_{a+1}-F_a$, so $T_a=T_{2a}M^{k}$ and $T_a+T_{2a}=T_{2a}(M^k+1)$. Since the
+Fibonacci numbers have period $8$ modulo $3$ and $a\equiv4\pmod 8$, we have $F_a\equiv0$ and
+$F_{a+1}\equiv F_5\equiv2\pmod 3$, hence $M\equiv1$ and $M^k+1\equiv2\pmod3$. Thus
+$\nu_3(T_a+T_{2a})=\nu_3(T_{2a})=e$, and again $\nu_3(S_{n,k})=e$.
+\end{proof}
+
+\begin{lemma}\label{lem:size}
+If $n\ge3$ and $S_{n,k}\mid n^kL_{n,k}$, then $Q=n^kL_{n,k}/S_{n,k}$ satisfies $2Q<n^k$.
+\end{lemma}
+
+\begin{proof}
+$S_{n,k}\ge T_1+T_2+T_3=2L_{n,k}+L_{n,k}/2^{k}>2L_{n,k}$, so $Q<n^k/2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We have $S_{1,k}=1$, $S_{2,k}=2$ and $L_{1,k}=L_{2,k}=1$, so $S_{n,k}\mid n^kL_{n,k}$ for $n=1,2$.
+
+Let $n\ge6$ and suppose $S_{n,k}\mid n^kL_{n,k}$. By Lemma~\ref{lem:deficit},
+$\nu_2(Q)\ge\nu_2(L_{n,k})-\nu_2(S_{n,k})=k(t+3)$ and $\nu_3(Q)\ge k(s+1)\ge k$. Hence, using
+$2n<24\cdot2^t=3\cdot2^{t+3}$,
+\[
+Q\ \ge\ 2^{k(t+3)}3^{k}\ =\ (3\cdot2^{t+3})^{k}\ >\ (2n)^{k}\ \ge\ 2n^{k},
+\]
+contradicting Lemma~\ref{lem:size}.
+
+For $n=3$: $L_{3,k}=2^k$ and $S_{3,k}=2^{k+1}+1$. As $S_{3,k}$ is odd, $S_{3,k}\mid 6^k$ gives
+$S_{3,k}=3^m$. For $k\ge3$, $3^m=2^{k+1}+1\equiv1\pmod{16}$, so $4\mid m$ (the order of $3$ modulo $16$ is
+$4$), hence $3^m\equiv1\pmod5$ and $5\mid2^{k+1}$, which is impossible.
+
+For $n=4$: $L_{4,k}=6^k$ and $S_{4,k}=2\cdot6^k+3^k+2^k$, which is coprime to $6$. Since $4^k6^k$ has no
+prime factor other than $2,3$, $S_{4,k}\mid 4^kL_{4,k}$ would force $S_{4,k}=1$, but $S_{4,k}\ge2$.
+
+For $n=5$: $L_{5,k}=30^k$ and $S_{5,k}=2\cdot30^k+15^k+10^k+6^k$, which is coprime to $30$, so
+$S_{5,k}\mid5^k30^k$ would force $S_{5,k}=1$; again impossible.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:all}]
+The arguments for $n\ge4$ and $n=1,2$ use only $k\ge1$. For $n=3$: $k=1$ gives $5\nmid 6$; $k=2$ gives
+$9\mid36$; $k\ge3$ is excluded above.
+\end{proof}
+
+\begin{remark}\label{rem:why}
+The proof of \cite[Theorem~1.18]{MM} establishes the $2$-adic identity of Lemma~\ref{lem:deficit} and
+deduces $Q>n^k$ when $H_{n,k}\ge(3/2)^k$, which holds for $k=1,2$ but fails for $k\ge3$ since
+$H_{n,k}<2.3$. In the present formulation the $2$-adic deficit alone gives
+$Q\ge2^{k(t+3)}>(2n/3)^k$, which contradicts $2Q<n^k$ only for $k=1$. The $3$-adic deficit multiplies the
+lower bound by $3^k$, and $(2n)^k\ge2n^k$ holds for every $k$. Two terms of minimal $3$-adic valuation can
+occur (at $a$ and $2a$); the congruence $M\equiv1\pmod3$ is what prevents their cancellation.
+\end{remark}
+
+\subsection*{Verification}
+Theorem~\ref{thm:main} is formalised in Lean~4.33.1 with Mathlib (revision \texttt{0df444a}) as
+\[
+\forall k\ge3,\ \forall n\ge1,\quad S(n,k)\mid n^k L(n,k)\iff n=1\lor n=2,
+\]
+with $F$, $L$ and $S$ defined as above on $\NN$ (no rational numbers). The Lean proof derives the cases of
+Lemma~\ref{lem:val} that are needed, and Lemmas~\ref{lem:windows}--\ref{lem:size}, from first principles (ranks of apparition of $2^{t+3}$ and $3^{s+1}$,
+the doubling and tripling identities, and the period of $F_j$ modulo $3$) together with the small cases, and
+the Lean kernel accepts it with the axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound} only. Corollary~\ref{cor:all} for $k=1,2$ is proved here by hand. An independent Python
+checker confirms the conjecture for $3\le k\le8$, $n\le500$, Corollary~\ref{cor:all} for $k=1,2$, $n\le500$,
+Lemma~\ref{lem:val} for $j\le5000$ and both identities of Lemma~\ref{lem:deficit} for $6\le n\le300$,
+$k\le6$. Files: \url{https://github.com/DataDriven661/open-math-results}.
+
+\begin{thebibliography}{9}
+\bibitem{Le} T.~Lengyel, The order of the Fibonacci and Lucas numbers, \emph{Fibonacci Quart.} \textbf{33}
+(1995), 234--239.
+\bibitem{MM} S.~Mandal and Mohan, Integral means of Fibonacci numbers: divisibility, density, and arithmetic
+structure, arXiv:\href{https://arxiv.org/abs/2611.32519}{2611.32519} (2026).
+\end{thebibliography}
+\end{document}

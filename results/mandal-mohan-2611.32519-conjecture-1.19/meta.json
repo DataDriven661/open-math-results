@@ -1,0 +1,35 @@
+{
+  "slug": "mandal-mohan-2611.32519-conjecture-1.19",
+  "title": "Integral harmonic means of Fibonacci powers: a proof of the Mandal–Mohan conjecture",
+  "short_title": "Fibonacci harmonic means, Conjecture 1.19",
+  "arxiv_id": "2611.32519v1",
+  "arxiv_url": "https://arxiv.org/abs/2611.32519",
+  "original_authors": [
+    "Sagar Mandal",
+    "Mohan"
+  ],
+  "original_paper_title": "Integral Means of Fibonacci Numbers: Divisibility, Density, and Arithmetic Structure",
+  "source_location": "Conjecture 1.19",
+  "result_type": "Proof",
+  "plain_english_summary": "For k >= 3, n^k divided by the sum of 1/F_i^k over i <= n is an integer only for n = 1, 2. A 3-adic valuation deficit, added to the authors' 2-adic one, forces any integral quotient to exceed n^k/2, which it cannot.",
+  "main_theorem_name": "OMA.solution",
+  "lean_version": "4.33.1",
+  "mathlib_revision": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "verified_date": "2026-11-30",
+  "statement_markdown": "For every k >= 3 and n >= 1, n^k / (F_1^-k + ... + F_n^-k) is a natural number if and only if n = 1 or n = 2.",
+  "lean_signature": "∀ k : Nat, 3 ≤ k → ∀ n : Nat, 1 ≤ n → (S n k ∣ n ^ k * L n k ↔ (n = 1 ∨ n = 2))",
+  "hand_proved_only": [
+    "Corollary 2 for k = 1, 2"
+  ],
+  "assistance": "Claude Opus 5.5 (Anthropic): search, Lean formalisation in an automated harness, drafting",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "sha256": {
+    "Spec.lean": "55ea445b647589e9b5fbe400e76f01c63489a7e2bc15205d83f84a0f82dae1f2",
+    "Proof.lean": "85e6e1284f27466a05f55c593b7a236c3dd611b6efd86e5e8d36b5619fbd8c77",
+    "verify.py": "fdbe1f5516fabfb7dfe365c92dc007a5b5fe61f251e8d555d8aa7c530d9aea2c"
+  }
+}
