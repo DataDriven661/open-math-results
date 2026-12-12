@@ -26,7 +26,7 @@ def stepM (arc : Fin 4 → Fin 4 → Bool) (allowed : Fin 4 → Bool) (R : Fin 4
     Fin 4 → Bool :=
   fun v => R v || (allowed v && hitByM arc R v)
 
-def expandM (arc : Fin 4 → Fin 4 → Bool) (allowed : Fin 4 → Bool) :
+noncomputable def expandM (arc : Fin 4 → Fin 4 → Bool) (allowed : Fin 4 → Bool) :
     Nat → (Fin 4 → Bool) → (Fin 4 → Bool)
   | 0, R => R
   | m + 1, R => expandM arc allowed m (stepM arc allowed R)
@@ -43,7 +43,7 @@ theorem expand_eq (arc : Fin 4 → Fin 4 → Bool) (allowed : Fin 4 → Bool) :
     rw [hs]
     exact expand_eq arc allowed m _
 
-def WM (arc : Fin 4 → Fin 4 → Bool) (pos : Fin 4 → Fin 4) (k : Nat) (y x : Fin 4) : Bool :=
+noncomputable def WM (arc : Fin 4 → Fin 4 → Bool) (pos : Fin 4 → Fin 4) (k : Nat) (y x : Fin 4) : Bool :=
   decide (pos x ≤ pos y) &&
     expandM arc (fun z => decide (pos x ≤ pos z)) k (fun z => decide (z = y)) x
 
@@ -52,7 +52,7 @@ theorem W_eq (arc : Fin 4 → Fin 4 → Bool) (pos : Fin 4 → Fin 4) (k : Nat) 
   unfold W WM
   rw [expand_eq]
 
-def SM (arc : Fin 4 → Fin 4 → Bool) (pos : Fin 4 → Fin 4) (k : Nat) (y x : Fin 4) : Bool :=
+noncomputable def SM (arc : Fin 4 → Fin 4 → Bool) (pos : Fin 4 → Fin 4) (k : Nat) (y x : Fin 4) : Bool :=
   decide (x = y) ||
     (decide (pos x < pos y) &&
       hitByM arc (expandM arc (fun z => decide (pos y < pos z)) (k - 1) (fun z => decide (z = y))) x)

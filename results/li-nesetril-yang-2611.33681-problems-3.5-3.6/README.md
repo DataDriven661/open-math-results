@@ -37,6 +37,10 @@ Lean 4.33.1 accepted the proof using Mathlib `0df444a360eaa60ab8c11dca51a86af692
 'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
+Revised 2026-12-12: `expandM`, `WM` and `SM` are now marked `noncomputable`, so the harness's own comparator
+accepts the proof instead of rejecting the compiler's unsafe `expandM._unsafe_rec` auxiliary. The original
+proof was already kernel-valid and this changes nothing in substance; see [the verification record](verification.txt).
+
 The kernel verifies result 1 for k = 2. The independent checker recomputes every parameter from enumerated
 directed paths for P4 (k = 2, 3), the tree-depth values used in result 2, result 3 on small graphs and its
 sharpness at K5. Result 1 for general k, result 2(ii) and result 3 are proved in the paper by hand.
@@ -48,9 +52,12 @@ Place `Spec.lean` in a Lean project pinned to Lean 4.33.1 and Mathlib `0df444a`,
 `OMAStatements.S_arxiv_2611_33681`, then
 
 ```sh
-lake env lean -DwarningAsError=true Proof.lean
+lake env lean Proof.lean
 python3 verify.py
 ```
+
+`lake env lean Proof.lean` should exit 0; append `#print axioms OMA.solution` to the file to see the axiom
+list. With `-DwarningAsError=true` Mathlib's style linters turn warnings into errors on this toolchain.
 
 Search, formalisation and drafting assisted by Claude Opus 5.5 (Anthropic). Not peer reviewed.
 [Return to the catalog](../../README.md).

@@ -17,7 +17,7 @@ No sorry, admit, native_decide, axiom, opaque or implemented_by.
 'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 Spec.lean   SHA256 33e060228a37217deeaff7bc44609e0416f707ca3875cd95ba4890df16e530a5
-Proof.lean  SHA256 d76c0c0996ee55d932a82e5683d5b95f99e0e6cc0825f5a44add07fa8366da57
+Proof.lean  SHA256 9c62ae52bc6f914aa0bdcb1729c4c527ee8dc35b1fe3c96152626fd2cef4ee87
 verify.py   SHA256 440df6f69ab89107ca865e496b8d32feef916da470cfa8bbddb2973630630ca7
 
 ## Independent checker (python3 verify.py)
@@ -48,3 +48,45 @@ Lean-verified: Theorem 1 for k = 2 (negation of Problem 3.6).
 Checked by verify.py: Theorem 1 for k = 2, 3; Theorem 2(i); tree-depth values used in Theorem 2(ii) for n = 7, 8;
 Proposition 3 on five small graphs; sharpness at K5.
 Proved by hand only: Theorem 1 for all k >= 2, Theorem 2(ii), Proposition 3.
+
+## Revision 2026-12-12
+
+Change: `expandM`, `WM` and `SM` are now marked `noncomputable` (3 lines; no other change to the file).
+Reason: Lean's compiler emits an `unsafe` auxiliary `expandM._unsafe_rec` for the ordinary (structurally
+recursive) computable definition `expandM`, and the harness's own comparator, which reads the compiled .olean,
+refuses any unsafe constant: "constant P4K2.expandM._unsafe_rec is unsafe or partial". The proof was never
+wrong: the previously published file was kernel-valid. The kernel's `decide` does not use compiled code, so
+the proof is unchanged in substance.
+
+Previous Proof.lean SHA256 d76c0c0996ee55d932a82e5683d5b95f99e0e6cc0825f5a44add07fa8366da57
+Current  Proof.lean SHA256 9c62ae52bc6f914aa0bdcb1729c4c527ee8dc35b1fe3c96152626fd2cef4ee87
+
+Re-verification of the fixed file, 2026-12-12, Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474:
+`lake env lean Proof.lean` exits 0, and
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+The harness's frozen M0 cold acceptor, with imports normalised to `import Mathlib`, accepts it with trust
+label kernel_checked (16.7-17.4 s, with and without its debug-strip step).
+
+verify.py unchanged (SHA256 440df6f69ab89107ca865e496b8d32feef916da470cfa8bbddb2973630630ca7);
+re-run on 2026-12-12 with `python verify.py`, exit 0 (ALL CHECKS PASSED):
+
+PASS P4, k=2: col_k(G)=2, wcol_k(G)=3
+PASS P4, k=2: every orientation has col+=wcol+=1
+PASS P4, k=2: no orientation attains (ceil(col/2), ceil(wcol/2)) = (1, 2)
+PASS P4, k=3: col_k(G)=2, wcol_k(G)=3
+PASS P4, k=3: every orientation has col+=wcol+=1
+PASS P4, k=3: no orientation attains (ceil(col/2), ceil(wcol/2)) = (1, 2)
+PASS P4, k=3: wcol_k(G) = 3 > 2 = 2*wcol+_k(G)
+PASS directed P7, k=7: wcol = 3 = td(P7)
+PASS directed P8, k=8: wcol = 4 = td(P8)
+PASS n=3, |E|=3, k=1: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=3, |E|=3, k=2: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=4, |E|=4, k=1: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=4, |E|=4, k=2: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=4, |E|=6, k=1: col_k(G)=4 <= 2*col+_k(G)=4
+PASS n=4, |E|=6, k=2: col_k(G)=4 <= 2*col+_k(G)=4
+PASS n=5, |E|=5, k=1: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=5, |E|=5, k=2: col_k(G)=3 <= 2*col+_k(G)=4
+PASS n=5, |E|=8, k=1: col_k(G)=4 <= 2*col+_k(G)=4
+PASS n=5, |E|=8, k=2: col_k(G)=4 <= 2*col+_k(G)=6
+PASS K5, k=1: col_1 = 5, col+_1 = 3 = (n+1)/2

@@ -32,7 +32,16 @@
   ],
   "sha256": {
     "Spec.lean": "33e060228a37217deeaff7bc44609e0416f707ca3875cd95ba4890df16e530a5",
-    "Proof.lean": "d76c0c0996ee55d932a82e5683d5b95f99e0e6cc0825f5a44add07fa8366da57",
+    "Proof.lean": "9c62ae52bc6f914aa0bdcb1729c4c527ee8dc35b1fe3c96152626fd2cef4ee87",
     "verify.py": "440df6f69ab89107ca865e496b8d32feef916da470cfa8bbddb2973630630ca7"
-  }
+  },
+  "revisions": [
+    {
+      "date": "2026-12-12",
+      "file": "Proof.lean",
+      "previous_sha256": "d76c0c0996ee55d932a82e5683d5b95f99e0e6cc0825f5a44add07fa8366da57",
+      "change": "Marked expandM, WM and SM as noncomputable (3 lines); no other change to the proof.",
+      "reason": "Lean emitted an unsafe auxiliary expandM._unsafe_rec for the structurally recursive expandM, and the harness's comparator rejects any unsafe constant. The proof was already kernel-valid; decide is kernel-checked and does not use compiled code, so nothing changes in substance."
+    }
+  ]
 }
